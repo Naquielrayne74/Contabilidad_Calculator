@@ -22,6 +22,20 @@
         </div>
     </div>
 
+    <div class="campo">
+        <label>¿Tu empleador ya te descuenta AFP e ISSS?</label>
+        <div class="radios">
+            <label>
+                <input type="radio" name="descuentos" value="si">
+                Sí
+            </label>
+            <label>
+                <input type="radio" name="descuentos" value="no">
+                No
+            </label>
+        </div>
+    </div>
+
     <div class="botones">
         <button onclick="calcular()">Calcular</button>
         <button class="limpiar" onclick="limpiar()">Limpiar</button>
@@ -33,16 +47,6 @@
 </div>
 
 <script src="calculadora.js"></script>
-
-<script>
-    const resultado = document.getElementById("resultado");
-
-    const observer = new MutationObserver(() => {
-        resultado.classList.remove("oculto");
-    });
-
-    observer.observe(resultado, { childList: true });
-</script>
 
 </body>
 </html>
