@@ -4,7 +4,7 @@ function calcular() {
     const descuentoInput = document.querySelector('input[name="descuentos"]:checked');
 
     if (!nombre) {
-        alert("Ingrese el nombre");
+        alert("Ingrese el nombre del trabajador");
         return;
     }
 
@@ -20,10 +20,10 @@ function calcular() {
 
     const descuento = descuentoInput.value;
 
+    /* ===== DESCUENTOS EMPLEADO ===== */
     let afp = 0;
     let isss = 0;
 
-    // 👉 Aplicar AFP e ISSS solo si el empleador NO los descuenta
     if (descuento === "no") {
         afp = salarioNominal * 0.0725;
         if (afp > 581.21) afp = 581.21;
@@ -35,58 +35,62 @@ function calcular() {
     const totalDescuentos = afp + isss;
     const salarioGravado = salarioNominal - totalDescuentos;
 
-    // 👉 ISR MENSUAL SEGÚN TABLA REAL
+    /* ===== ISR ===== */
     let isr = 0;
     let tramo = "";
 
     if (salarioGravado <= 550.00) {
         tramo = "Tramo I (Exento)";
-        isr = 0;
-    }
-    else if (salarioGravado <= 895.24) {
+    } else if (salarioGravado <= 895.24) {
         tramo = "Tramo II";
-        isr = 17.67 + (salarioGravado - 550.00) * 0.10;
-    }
-    else if (salarioGravado <= 2038.10) {
+        isr = 17.67 + (salarioGravado - 550) * 0.10;
+    } else if (salarioGravado <= 2038.10) {
         tramo = "Tramo III";
-        isr = 60.00 + (salarioGravado - 895.24) * 0.20;
-    }
-    else {
+        isr = 60 + (salarioGravado - 895.24) * 0.20;
+    } else {
         tramo = "Tramo IV";
         isr = 288.57 + (salarioGravado - 2038.10) * 0.30;
     }
 
     const salarioNeto = salarioNominal - totalDescuentos - isr;
 
+    /* ===== APORTES PATRONALES ===== */
+    let afpPatronal = salarioNominal * 0.0775;
+    let isssPatronal = salarioNominal * 0.075;
+
+    if (isssPatronal > 75) isssPatronal = 75;
+
+    const costoEmpresa = salarioNominal + afpPatronal + isssPatronal;
+
+    /* ===== MOSTRAR RESULTADO ===== */
     const resultado = document.getElementById("resultado");
     resultado.classList.remove("oculto");
 
     resultado.innerHTML = `
-        <p><strong>Nombre</strong><span>${nombre}</span></p>
-        <p><strong>Salario nominal</strong><span>$ ${salarioNominal.toFixed(2)}</span></p>
+        <p><strong>Trabajador:</strong> ${nombre}</p>
 
-        <p><strong>AFP</strong><span>$ ${afp.toFixed(2)}</span></p>
-        <p><strong>ISSS</strong><span>$ ${isss.toFixed(2)}</span></p>
+        <h4>Salario del Empleado</h4>
+        <p>Salario Bruto: $${salarioNominal.toFixed(2)}</p>
+        <p>AFP Empleado: $${afp.toFixed(2)}</p>
+        <p>ISSS Empleado: $${isss.toFixed(2)}</p>
+        <p>Total Descuentos: $${totalDescuentos.toFixed(2)}</p>
+        <p>Renta Imponible: $${salarioGravado.toFixed(2)}</p>
+        <p>ISR (${tramo}): $${isr.toFixed(2)}</p>
 
-        <p><strong>Total descuentos</strong><span>$ ${totalDescuentos.toFixed(2)}</span></p>
-        <p><strong>Renta imponible</strong><span>$ ${salarioGravado.toFixed(2)}</span></p>
-
-        <p><strong>Tramo aplicado</strong><span>${tramo}</span></p>
-        <p><strong>ISR</strong><span>$ ${isr.toFixed(2)}</span></p>
+        <p class="destacado">Salario Neto: $${salarioNeto.toFixed(2)}</p>
 
         <hr>
 
-        <p class="destacado">
-            <strong>Salario neto a recibir</strong>
-            <span>$ ${salarioNeto.toFixed(2)}</span>
-        </p>
+        <h4>Costo para la Empresa</h4>
+        <p>AFP Patronal: $${afpPatronal.toFixed(2)}</p>
+        <p>ISSS Patronal: $${isssPatronal.toFixed(2)}</p>
+        <p class="destacado">Costo Total Empresa: $${costoEmpresa.toFixed(2)}</p>
     `;
 }
 
 function limpiar() {
     document.getElementById("nombre").value = "";
     document.getElementById("salario").value = "";
-
     document.querySelectorAll('input[name="descuentos"]').forEach(r => r.checked = false);
 
     const resultado = document.getElementById("resultado");
@@ -95,20 +99,5 @@ function limpiar() {
 }
 
 
-const salarioInput = document.getElementById("salario");
-
-salarioInput.addEventListener("keydown", function (e) {
-    if (
-        e.key === "e" ||
-        e.key === "E" ||
-        e.key === "+" ||
-        e.key === "-"
-    ) {
-        e.preventDefault();
-    }
-});
 
 
-salarioInput.addEventListener("input", function () {
-    this.value = this.value.replace(/[^0-9.]/g, "");
-});
